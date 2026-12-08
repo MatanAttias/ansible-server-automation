@@ -1,0 +1,14 @@
+---
+- name: Run apt Update And Install Prometheus Node exporter
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Run Update apt
+      ansible.builtin.apt:
+        update_cache: true
+    
+    - name: Install prometheus-node-exporter
+      ansible.builtin.apt:
+        name: prometheus-node-exporter
+        state: present

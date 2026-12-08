@@ -1,0 +1,17 @@
+---
+- name: Managing Users
+  hosts: webservers
+  become: true
+  
+  tasks:
+    - name: Create User
+      ansible.builtin.user:
+        name: devops-user
+        create_home: true
+        state: present
+
+    - name: Delete User
+      ansible.builtin.user:
+        name: temp-user
+        state: absent
+        remove: true

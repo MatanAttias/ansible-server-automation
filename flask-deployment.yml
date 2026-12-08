@@ -1,0 +1,65 @@
+---
+- name: Deploy flask app
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Install python3
+      ansible.builtin.apt:
+        name:
+          - python3
+          - python3-pip
+          - python3-venv
+        state: present
+        update_cache: true
+
+    - name: Create Flask app directory
+      ansible.builtin.file:
+        path: /opt/flask-app/
+        mode: '0755'
+        state: directory
+
+    - name: Copy Flask app to remote servers
+      ansible.builtin.copy:
+        src: flask-app/
+        dest: /opt/flask-app/
+
+    - name: Create Virtual environment and install dependencies
+      ansible.builtin.pip:
+        requirements: /opt/flask-app/requirements.txt
+        virtualenv: /opt/flask-app/venv/
+        virtualenv_command: python3 -m venv
+        state: present
+
+    - name: Create FLask service file
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/flask-app.service
+        content: |
+          [Unit]
+          Description=Flask Web Application Service
+          After=network.target
+
+          [Service]
+          ExecStart=/opt/flask-app/venv/bin/python /opt/flask-app/app.py
+          WorkingDirectory=/opt/flask-app
+          Restart=on-failure
+          RestartSec=5
+          User={{ ansible_user }}
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Reload systemd and start Flask service
+      ansible.builtin.systemd_service:
+        name: flask-app.service
+        daemon_reload: true
+        state: started
+        enabled: true
+
+    - name: Verify Flask application
+      ansible.builtin.uri:
+        url: http://localhost:5000
+        method: GET
+        status_code: 200
+        
+

@@ -1,0 +1,4 @@
+[webservers]
+server1 ansible_host=192.168.1.42 ansible_user=matan
+server2 ansible_host=192.168.1.177 ansible_user=matan
+
